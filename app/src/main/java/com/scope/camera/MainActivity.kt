@@ -11,8 +11,6 @@ import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
 import android.provider.MediaStore
-import android.util.Rational
-import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.ViewGroup
 import android.widget.FrameLayout
@@ -182,7 +180,7 @@ class MainActivity : AppCompatActivity() {
             val capture = ImageCapture.Builder()
                 .setTargetRotation(rotation)
                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-                .setCropAspectRatio(ratio)
+                .setTargetAspectRatio(if (overlay.ratioIndex == 3) AspectRatio.RATIO_16_9 else AspectRatio.RATIO_4_3)
                 .build()
             capture.flashMode = if (flashEnabled) ImageCapture.FLASH_MODE_ON else ImageCapture.FLASH_MODE_OFF
 
@@ -231,7 +229,7 @@ class MainActivity : AppCompatActivity() {
                 val capture = ImageCapture.Builder()
                     .setTargetRotation(previewView.display?.rotation ?: 0)
                     .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
-                    .setCropAspectRatio(Rational(3, 4))
+                    .setTargetAspectRatio(AspectRatio.RATIO_4_3)
                     .build()
                 activeCamera = cameraProvider.bindToLifecycle(this, lens, preview, capture)
                 imageCapture = capture
