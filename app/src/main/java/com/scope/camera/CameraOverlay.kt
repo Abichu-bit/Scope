@@ -42,7 +42,7 @@ class CameraOverlay(context: Context) : View(context) {
 
     fun setDetectedSubject(box: RectF?, hint: String) { subject = box; message = hint; invalidate() }
     fun setZoomRange(min: Float, max: Float, current: Float) {
-        minZoom = min.coerceAtLeast(1f); maxZoom = max.coerceAtLeast(minZoom)
+        minZoom = min.coerceAtLeast(0.1f); maxZoom = max.coerceAtLeast(minZoom)
         zoom = current.coerceIn(minZoom, maxZoom); invalidate()
     }
     fun setZoomValue(value: Float) { zoom = value.coerceIn(minZoom, maxZoom); invalidate() }
@@ -129,7 +129,8 @@ class CameraOverlay(context: Context) : View(context) {
         }
         val guideY=h-dp(255f)
         if(cameraReady){
-            val guideBox=rect(w/2f-dp(111f),guideY-dp(18f),dp(222f),dp(34f));glass(c,guideBox,18f)
+            val guideBox=rect(w/2f-dp(111f),guideY-dp(18f),dp(222f),dp(34f));glass(c,guideBox,18f, true)
+            hit["scan"] = guideBox
             label(c,message,w/2f,guideY+dp(4f),12f,if(message.contains("ready",true)) 0xFF7CF59E.toInt() else Color.WHITE,true,true)
         }
         val choices=buildList {
@@ -170,7 +171,7 @@ class CameraOverlay(context: Context) : View(context) {
         val items=listOf(Triple("grid","Grid",if(gridEnabled)"ON" else "OFF"),
             Triple("flash","Flash",if(flashEnabled)"ON" else "OFF"),
             Triple("timer","Timer",if(timerSeconds==0)"OFF" else timerSeconds.toString()+"s"),
-            Triple("import","Import","PHOTO"))
+            Triple("manualFrame","Draw frame","CUSTOM"))
         val cellW=panel.width()/4f
         items.forEachIndexed{i,item->val r=RectF(panel.left+i*cellW+dp(5f),panel.top+dp(37f),panel.left+(i+1)*cellW-dp(5f),panel.bottom-dp(10f))
             hit[item.first]=r;label(c,item.second,r.centerX(),r.centerY()-dp(2f),11f,Color.WHITE,true,true);label(c,item.third,r.centerX(),r.centerY()+dp(16f),9f,0xFFFFDA3D.toInt(),true)}
