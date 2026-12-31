@@ -171,12 +171,6 @@ class MainActivity : AppCompatActivity() {
                 .build()
             preview.setSurfaceProvider(previewView.surfaceProvider)
 
-            val ratio = when (overlay.ratioIndex) {
-                1 -> Rational(4, 5)
-                2 -> Rational(1, 1)
-                3 -> Rational(9, 16)
-                else -> Rational(3, 4)
-            }
             val capture = ImageCapture.Builder()
                 .setTargetRotation(rotation)
                 .setCaptureMode(ImageCapture.CAPTURE_MODE_MINIMIZE_LATENCY)
