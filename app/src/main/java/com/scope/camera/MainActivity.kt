@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
   controls.addView(button("●"){shoot()})
   controls.addView(button("Flip"){front=!front;bind()})
   val modes=LinearLayout(this).apply{gravity=Gravity.CENTER};bar.addView(modes)
-  val smart=button("AUTO"){auto=!auto;zoomed=false;guide.enabled=auto;guide.invalidate()};modes.addView(smart)
+  val smart=button("AUTO"){auto=!auto;zoomed=false;guide.guidanceEnabled=auto;guide.invalidate()};modes.addView(smart)
   val fl=button("FLASH"){flash=!flash;flPlaceholder()};modes.addView(fl)
   modes.addView(button("RESET"){zoomed=false;setZoom(1f)})
   val scale=ScaleGestureDetector(this,object:ScaleGestureDetector.SimpleOnScaleGestureListener(){override fun onScale(d:ScaleGestureDetector):Boolean{camera?.cameraInfo?.zoomState?.value?.let{setZoom(it.zoomRatio*d.scaleFactor)};return true}})
@@ -87,13 +87,13 @@ class MainActivity : AppCompatActivity() {
  override fun onDestroy(){super.onDestroy();worker.shutdown();detector.close()}
 }
 class Guide(context:android.content.Context):View(context){
- var subject:Rect?=null;var imageW=1;var imageH=1;var enabled=true
+ var subject:Rect?=null;var imageW=1;var imageH=1;var guidanceEnabled=true
  private val paint=Paint(Paint.ANTI_ALIAS_FLAG)
  private fun line(c:Canvas,x:Float,y:Float,a:Float,b:Float){c.drawLine(x,y,a,b,paint)}
  override fun onDraw(c:Canvas){super.onDraw(c);val w=width.toFloat();val h=height.toFloat()
  paint.style=Paint.Style.STROKE;paint.strokeWidth=1f;paint.color=0x66ffffff
  for(i in 1..2){line(c,w*i/3,0f,w*i/3,h);line(c,0f,h*i/3,w,h*i/3)}
- if(!enabled)return
+ if(!guidanceEnabled)return
  paint.color=0xffffd43b.toInt();paint.strokeWidth=3f
  val b=subject
  if(b!=null&&imageW>0&&imageH>0){val scale=maxOf(w/imageW,h/imageH);val ox=(w-imageW*scale)/2;val oy=(h-imageH*scale)/2
