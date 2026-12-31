@@ -50,18 +50,15 @@ class PhotoLibraryActivity : AppCompatActivity() {
 
     private fun loadImages(grid: GridLayout) {
         val projection = arrayOf(MediaStore.Images.Media._ID)
-        val selection: String?
-        val args: Array<String>?
-        if (android.os.Build.VERSION.SDK_INT >= 29) {
-            selection = MediaStore.Images.Media.RELATIVE_PATH + " LIKE ?"
-            args = arrayOf("Pictures/SCOPE%")
+        val selection = if (android.os.Build.VERSION.SDK_INT >= 29) {
+            MediaStore.Images.Media.RELATIVE_PATH + " LIKE ?"
         } else {
             @Suppress("DEPRECATION")
-            run {
-                selection = MediaStore.Images.Media.DATA + " LIKE ?"
-                args = arrayOf("%/Pictures/SCOPE/%")
-            }
+            MediaStore.Images.Media.DATA + " LIKE ?"
         }
+        val args = arrayOf(
+            if (android.os.Build.VERSION.SDK_INT >= 29) "Pictures/SCOPE%" else "%/Pictures/SCOPE/%"
+        )
         val cursor = contentResolver.query(
             MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
             projection, selection, args, MediaStore.Images.Media.DATE_ADDED + " DESC"
