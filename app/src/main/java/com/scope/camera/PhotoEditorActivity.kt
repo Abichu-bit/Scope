@@ -20,6 +20,7 @@ class PhotoEditorActivity : AppCompatActivity() {
 
     private lateinit var photo: ImageView
     private lateinit var photoStage: FrameLayout
+    private lateinit var vignetteLayer: VignetteOverlay
     private lateinit var controls: LinearLayout
     private lateinit var tabs: LinearLayout
     private lateinit var bitmap: Bitmap
@@ -77,6 +78,8 @@ class PhotoEditorActivity : AppCompatActivity() {
             setPadding(dp(9), dp(5), dp(9), dp(5))
         }
         photoStage.addView(photo, FrameLayout.LayoutParams(-1, -1))
+        vignetteLayer = VignetteOverlay(this).apply { visibility = View.GONE }
+        photoStage.addView(vignetteLayer, FrameLayout.LayoutParams(-1, -1))
         root.addView(photoStage, LinearLayout.LayoutParams(-1, 0, 1f))
 
         tabs = LinearLayout(this).apply { gravity = Gravity.CENTER; orientation = LinearLayout.HORIZONTAL }
@@ -198,7 +201,8 @@ class PhotoEditorActivity : AppCompatActivity() {
             "Paper" -> android.graphics.drawable.ColorDrawable(Color.rgb(222, 213, 193))
             else -> android.graphics.drawable.ColorDrawable(Color.BLACK)
         }
-        photoStage.foreground = if (vignette) VignetteOverlay(this) else null
+        vignetteLayer.visibility = if (vignette) View.VISIBLE else View.GONE
+        vignetteLayer.invalidate()
         photoStage.invalidate()
     }
 
