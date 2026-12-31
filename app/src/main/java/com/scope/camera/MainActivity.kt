@@ -474,9 +474,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         timerHandler.removeCallbacksAndMessages(null)
-        if (::imageAnalysis.isInitialized) imageAnalysis?.clearAnalyzer()
+        imageAnalysis?.clearAnalyzer()
         cameraExecutor.shutdown()
-        if (this::class.java.desiredAssertionStatus()) { /* no-op */ }
         try { detector.close() } catch (_: Exception) { }
         super.onDestroy()
     }
