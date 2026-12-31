@@ -52,6 +52,7 @@ class MainActivity : AppCompatActivity() {
     private var flashEnabled = false
     private var lastAnalysisAt = 0L
     private var lastSavedUri: Uri? = null
+    private var customTarget: RectF? = null
     private var exposureIndex = 0
     private val timerHandler = Handler(Looper.getMainLooper())
     private val cameraExecutor: ExecutorService = Executors.newSingleThreadExecutor()
@@ -110,8 +111,9 @@ class MainActivity : AppCompatActivity() {
         overlay.onAction = ::handleAction
         overlay.onFocus = ::focusAt
         overlay.onManualFrame = { frame ->
-            overlay.setDetectedSubject(frame, "Your frame · adjust your position")
+            customTarget = frame
             overlay.guidanceEnabled = true
+            overlay.setDetectedSubject(frame, "Your frame · finding the subject")
             overlay.invalidate()
         }
 
@@ -270,10 +272,15 @@ class MainActivity : AppCompatActivity() {
                         if (rotation % 180 == 0) proxy.width else proxy.height,
                         if (rotation % 180 == 0) proxy.height else proxy.width
                     ) else null
-                    val hint = viewBox?.let { compositionHint(it) } ?: "Scanning the scene · move slowly"
+                    val targetFrame = customTarget
+                    val hint = when {
+                        viewBox == null -> "Scanning the scene · move slowly"
+                        targetFrame != null -> customFrameHint(viewBox, targetFrame)
+                        else -> compositionHint(viewBox)
+                    }
                     runOnUiThread {
                         if (!isFinishing && !isDestroyed && overlay.guidanceEnabled) {
-                            overlay.setDetectedSubject(viewBox, hint)
+                            overlay.setDetectedSubject(targetFrame ?: viewBox, hint)
                         }
                     }
                 }
@@ -315,6 +322,14 @@ class MainActivity : AppCompatActivity() {
         if (abs(dx) > previewView.width * .12f) return if (dx < 0) "Move your phone right" else "Move your phone left"
         if (box.width() < previewView.width * .16f) return "Try a little more zoom"
         if (box.width() > previewView.width * .70f) return "Take a step back"
+        return "Hold steady · ready to shoot"
+    }
+
+    private fun customFrameHint(subject: RectF, target: RectF): String {
+        val dx = subject.centerX() - target.centerX()
+        val dy = subject.centerY() - target.centerY()
+        if (abs(dx) > target.width() * .16f) return if (dx < 0) "Move phone right" else "Move phone left"
+        if (abs(dy) > target.height() * .16f) return if (dy > 0) "Move phone up" else "Move phone down"
         return "Hold steady · ready to shoot"
     }
 
@@ -389,7 +404,15 @@ class MainActivity : AppCompatActivity() {
             action == "capture" -> capturePhoto()
             action == "scan" -> {
                 overlay.guidanceEnabled = !overlay.guidanceEnabled
+                if (!overlay.guidanceEnabled) customTarget = null
                 overlay.setDetectedSubject(null, if (overlay.guidanceEnabled) "Scanning the scene" else "Smart framing paused")
+                overlay.invalidate()
+            }
+            action == "manualFrame" -> {
+                overlay.menuOpen = false
+                overlay.exposureOpen = false
+                overlay.manualFrameMode = true
+                overlay.message = "Draw a frame around your subject"
                 overlay.invalidate()
             }
             action == "retry" -> startCameraProvider()
