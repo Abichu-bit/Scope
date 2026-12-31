@@ -26,7 +26,7 @@ class MainActivity : AppCompatActivity() {
  private lateinit var preview: PreviewView
  private lateinit var guide: Guide
  private lateinit var provider: ProcessCameraProvider
- private var camera: Camera? = null
+ private var camera: androidx.camera.core.Camera? = null
  private var capture: ImageCapture? = null
  private var front=false
  private var flash=false
